@@ -23,6 +23,8 @@ jobs:
         with:
           path: .cache
           key: zed-rocky8-cargo-v1
+      - name: Validate shell syntax
+        run: bash -n build-zed.sh
       - name: Build Zed
         env:
           ZED_REF: ${{ inputs.ref }}
