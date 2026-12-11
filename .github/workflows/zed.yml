@@ -1,0 +1,36 @@
+name: Rocky 8 Zed direct
+on:
+  push:
+    branches: [main]
+    paths:
+      - build-zed.sh
+      - .github/workflows/zed.yml
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Zed release tag (empty uses latest stable)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: zed-rocky8-cargo-v1
+      - name: Build Zed
+        env:
+          ZED_REF: ${{ inputs.ref }}
+        run: |
+          mkdir -p .cache
+          docker run --rm -e ZED_REF -v "$PWD:/src" -v "$PWD/.cache:/cache" rockylinux:8.10 bash /src/build-zed.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zed-rocky8.10-x86_64
+          path: dist/zed-rocky8.10-x86_64.tar.gz
+          if-no-files-found: error
