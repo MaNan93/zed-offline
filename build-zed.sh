@@ -12,6 +12,7 @@ export CARGO_HOME=/cache/cargo
 export RUSTUP_HOME=/cache/rustup
 export PATH="$CARGO_HOME/bin:$PATH"
 export CARGO_BUILD_JOBS=3
+export CARGO_TARGET_DIR=/cache/target
 export CARGO_PROFILE_RELEASE_DEBUG=0
 export CARGO_PROFILE_RELEASE_LTO=false
 export CARGO_NET_GIT_FETCH_WITH_CLI=true
@@ -32,8 +33,8 @@ rustc --version
 cargo build --locked --release -p zed -p cli
 out=/tmp/zed-rocky8.10-x86_64
 mkdir -p "$out"/{bin,libexec,lib,share}
-install -m755 target/release/zed "$out/libexec/zed-editor"
-install -m755 target/release/cli "$out/bin/zed"
+install -m755 /cache/target/release/zed "$out/libexec/zed-editor"
+install -m755 /cache/target/release/cli "$out/bin/zed"
 for f in "$out/bin/zed" "$out/libexec/zed-editor"; do
   ldd "$f"
   while read -r name path; do
@@ -59,5 +60,6 @@ export ZED_ALLOW_EMULATED_GPU=1
 exec "$root/bin/zed" "$@"
 SH
 chmod +x "$out/run.sh"
-LD_LIBRARY_PATH="$out/lib" "$out/bin/zed" --version
+useradd -m -s /bin/bash zedtest
+runuser -u zedtest -- env LD_LIBRARY_PATH="$out/lib" "$out/bin/zed" --version
 tar -C /tmp -czf /src/dist/zed-rocky8.10-x86_64.tar.gz "$(basename "$out")"
